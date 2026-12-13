@@ -1,0 +1,530 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=16pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{booktabs,xcolor,microtype}
+\definecolor{ink}{HTML}{12344D}
+\definecolor{accent}{HTML}{006C69}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+pdftitle={Real-period pinwheel scheduling with minimum period five}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\word}[1]{\texttt{\small #1}}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{accent}\sffamily\bfseries #1}\par\nobreak\smallskip\noindent}
+\newcommand{\sectiontitle}[1]{\section{\texorpdfstring{\color{ink}\sffamily #1}{#1}}}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{1.5pt}
+\renewcommand{\arraystretch}{1.06}
+\emergencystretch=1.5em
+\pagestyle{myheadings}
+\markright{\small\sffamily\color{accent} PINWHEEL SCHEDULING \quad\textbar\quad MINIMUM PERIOD FIVE}
+\raggedbottom
+\newcommand{\thresh}{T}
+\newcommand{\cost}{F}
+\begin{document}
+\thispagestyle{plain}
+{\noindent\color{accent}\sffamily\bfseries RESEARCH DRAFT\hfill DECEMBER 2026\par}
+\vspace{4mm}
+{\noindent\fontsize{24}{28}\selectfont\color{ink}\bfseries
+Real-period pinwheel scheduling\\with minimum period five\par}
+\vspace{2mm}
+{\noindent\large\sffamily\color{accent}The sharp density bound for arbitrarily many tasks and period values\par}
+\vspace{2mm}
+{\color{ink}\hrule height .9pt}
+\medskip
+\noindent\textbf{Abstract.}
+We give a computer-assisted proof that every finite real-period pinwheel
+instance with periods at least five and density at most $13/15$ admits
+a periodic schedule. A known obstruction makes the constant sharp.
+Ordinary folding controls the density minus the smallest rate. We show
+by example why that quantity alone cannot give the desired bound at ten
+tasks. When folding loses too little of that quantity, we reconstruct the
+last folds while retaining a rare task. A depth bound limits the cost of
+this change. The remaining continuous regions are certified by finite
+sets of cyclic words and checked using integer arithmetic.
+
+\sectiontitle{The theorem}
+In each integer slot $t\ge0$, one server visits one task. Task $i$ has a
+real period $a_i\ge5$ and rate $r_i=1/a_i$. Every block of $h\ge1$
+consecutive slots must contain at least $\lfloor h r_i\rfloor$ visits to
+task $i$. Equivalently, for every positive integer $k$, every block of
+$\lceil k a_i\rceil$ slots contains at least $k$ such visits. For real
+periods it is important to enforce all values of $k$.
+
+\begin{theorem}\label{main}
+Let $n\ge1$ be an integer. For any real $a_1,\ldots,a_n\ge5$, a periodic
+schedule exists whenever
+\[
+             D=\sum_{i=1}^{n}\frac1{a_i}\ \le\ T=\frac{13}{15}.
+\]
+This is the best possible universal density bound, even if nonperiodic
+schedules are allowed. A period of at most $\max(2048,4\cdot2^n)$
+slots suffices under the stated assumptions.
+\end{theorem}
+
+\heading{Context and scope}
+Fujiwara, Gutowski, Ouchi and Wolff~\cite{fuji} proved a $5/6$ guarantee
+in general and $17/20$ for minimum period four. Their Section~6 asks
+the question answered here. Wu and Peng~\cite{wu} report the guarantee
+for four distinct real periods with arbitrary multiplicities and for up
+to nine tasks. They credit Arisan with the integer-period result. We supply our
+own checks for all small dimensions.
+
+\heading{Reading the proof}
+Sections~2--4 reduce the theorem to eight finite assertions, with the
+new reconstruction in Section~3. Sections~5 and 6 explain the exact
+checks. Section~7 rules out a tempting shortcut. Sections~8 and 9 give
+an example and reproduction instructions. The result is a sufficient
+condition, leaving individual instances above the bound undecided.
+
+\newpage
+\sectiontitle{Folding and the ten-task reduction}
+A schedule for larger rates serves all smaller ones coordinatewise.
+To prove feasibility, we may replace two tasks of rates $u\le v$ by a
+single task of rate $2v$ and show that the resulting instance is schedulable. In the reverse
+direction, alternate the visits to this task between the two children.
+In any block of $h$ slots, each child receives at least
+\[
+   \left\lfloor\frac{\lfloor 2hv\rfloor}{2}\right\rfloor=\lfloor hv\rfloor
+\]
+visits. A periodic schedule remains periodic, with at most a doubling
+of its period. We call the replacement a \emph{fold}. It is valid for
+any pair, including pairs chosen by the construction in Section~3.
+
+\heading{What ordinary folding controls}
+For $n\ge10$ repeatedly fold the two smallest rates until ten remain,
+as in the potential method of~\cite{fuji}. Write
+$Q=\sum_i r_i-\min_i r_i$. At a step with three smallest rates
+$a\le b\le c$, replacing $a,b$ by $2b$ increases the sum by $b-a$.
+The new minimum is $\min(c,2b)$. Hence the drop in $Q$ is
+\[
+         g=\min(c,2b)-b\ge0.
+\]
+Write $\epsilon$ for the starting minimum and $G$ for the sum of all
+drops. At every step there are at least eleven tasks before the fold, so
+$10b\le Q<T$ and every newly formed rate satisfies
+\begin{equation}\label{cap}
+                       2b<2T/10=13/75<1/5.
+\end{equation}
+At ten tasks write the rates as $x_1\ge\cdots\ge x_9=b\ge a$.
+For the remainder of the proof let
+\[
+ p=\sum_{i=1}^9 x_i=D-\epsilon-G<T,\qquad
+ B=1/16,\qquad S=43/50,\qquad L=17/600.
+\]
+Here $D$ denotes the \emph{original} density. Define the increasing function
+\[
+ F(t)=3t-\max(0,B-t),\qquad
+ W=\sum_{i=1}^9 F(x_i)=3p-\sum_{i=1}^9\max(0,B-x_i).
+\]
+
+\heading{Two ways to finish}
+In the first construction we increase $a$ to $b$ and seek a schedule
+for $(x_1,\ldots,x_9,b)$. The finite checks in Section~4 justify doing
+this when $b\le 1/30$, when $1/30<b\le B$ and $W\le129/50$, or when
+$b>B$ and $p\le S$.
+
+In all other cases $b>1/30$ and $W>129/50$. Indeed, if $b>B$ then
+$W=3p$. We will retain a task of rate below $L$ and use a different
+set of nine rates. The key is that $W\le3p$, so this alternative is
+needed only when $p>S$ and the ordinary folds have lost very little
+potential.
+
+\newpage
+\sectiontitle{Retaining a rare task}
+\begin{lemma}\label{rare}
+Suppose $b>1/30$ and $W>129/50$. The original instance reduces by
+folds to a task of rate $m<L$ and nine rates $y_i$ with
+\[
+      1/30< y_i\le1/5,\qquad
+      \sum_{i=1}^9\max(y_i,B)<133/150.
+\]
+\end{lemma}
+\begin{proof}
+Put $\delta=T-S=1/150$. By Section~2,
+$\epsilon+G=D-p\le T-p<\delta$.
+The ordinary minimum never decreases. Stop at the last state in the
+ordinary sequence whose minimum $m$ is below $L$. Such a state exists
+because $\epsilon<\delta<L$. Keep one task of rate $m$ aside from this
+point onward. If the state is already terminal the following reconstruction
+is empty.
+
+In each remaining ordinary step use $u\le v\le w$ for the three least
+rates. The new minimum is at least $L$. It cannot be $2v$, including
+a tie, since that would imply $g=v\ge L/2>\delta$. Thus it is
+$w=v+g$. Omit one designated minimum from the list at each state,
+choosing the omitted task as the first one folded at the next step.
+The remaining list loses $v,w$ and gains $2v$. In particular the next
+omitted task $w$ is still served in the reconstruction. Ties may be resolved
+consistently because tasks with equal rates are interchangeable.
+
+Maintain one actual task for each list entry, in addition to the task
+kept aside. Initially actual and listed rates coincide. Given actual
+rates $v+e_v,w+e_w$, fold them into $2\max(v+e_v,w+e_w)$, corresponding
+to $2v$. All errors are nonnegative, and
+\begin{equation}\label{error}
+ e_{2v}=2\max(e_v,g+e_w)\le2(e_v+e_w+g).
+\end{equation}
+A chain in this list can have at most two successive formations during
+the reconstruction. The first forms a listed rate at least $2(L-g_1)$.
+A later use of a rate $z$ forms a listed rate at least $2(z-g_j)$,
+since $z$ is either $v$ or $w$. Three formations along one path would
+give a rate at least
+\[
+ 8(L-g_1-g_2/2-g_3/4)>8(L-\delta)=13/75,
+\]
+contradicting~\eqref{cap}. The steps on this path need not be consecutive
+in time. Each error travels to at most one parent. Expanding~\eqref{error},
+each drop thus contributes at most four times its value to the final
+sum of errors.
+
+Match the nine final actual rates to the original list as $y_i=x_i+e_i$.
+Unchanged tasks respect the cap, and changed ones have
+$y_i<13/75+4\delta=1/5$. All exceed $1/30$. Finally,
+\[
+ \sum_i\max(y_i,B)\le p+4G+3p-W
+       <4T-W<4T-129/50=133/150.\qedhere
+\]
+\end{proof}
+
+\newpage
+\sectiontitle{The finite statements and completion of the proof}
+For a sorted vector $z_1\ge\cdots\ge z_d>0$ with $z_1\le1/5$, put
+$q=\sum_i z_i$, $t=z_d$ and $U=\sum_i F(z_i)$.
+The notation $(z,t)$ appends another copy of $t$ to $z$.
+
+\begin{lemma}[Finite covers]\label{finite}
+Every vector of requested rates in the table has a periodic schedule.
+The last column counts stored words. Each word has length at most 2048,
+with at most one alternating split allowed for a ten-task instance.
+\end{lemma}
+\begin{center}
+\small
+\begin{tabular}{@{}lcllr@{}}
+\toprule
+File stem & $d$ & Rates & Additional conditions & Words\\
+\midrule
+\word{n6} & 6 & $z$ & $q\le T$ & 133\\
+\word{n7} & 7 & $z$ & $q\le T$ & 975\\
+\word{n8} & 8 & $z$ & $q\le T$ & 5,406\\
+\word{n9} & 9 & $z$ & $q\le T$ & 36,192\\
+\midrule
+\word{small} & 9 & $(z,t)$ & $t\le1/30,\ q<T$ & 62,269\\
+\word{middle} & 9 & $(z,t)$ & $1/30<t\le B,\ q<T,\ U\le129/50$ & 52,512\\
+\word{large} & 9 & $(z,t)$ & $t>B,\ q\le S$ & 27,730\\
+\word{marker} & 9 & $(z,L)$ & $t>B,\ q<133/150$ & 60,805\\
+\bottomrule
+\end{tabular}
+\end{center}
+Sections~5 and 6 give the certificate proof of Lemma~\ref{finite}. Each row
+describes a continuum, including any allowed irrational coordinates.
+Removing the positive minimum gives the strict inequality $q<T$.
+Rows for the original instance include the equality case $q=T$.
+
+\begin{proof}[Proof of Theorem~\ref{main} assuming Lemma~\ref{finite}]
+For $n\le5$ rotate through all tasks. For $6\le n\le9$ use the first
+four rows. For $n\ge10$ apply the reduction of Section~2. Its first
+construction is justified by the next three rows with $z=x$.
+Otherwise apply Lemma~\ref{rare}. Raise $m$ to $L$ and the other rates to
+$\max(y_i,B)$. Their sum excluding the retained task is strictly less
+than $133/150$. By the strict slack, rates equal to $B$ can be increased
+slightly above $B$ while respecting both the sum and $1/5$. Sort them and
+apply the last row. Reverse the folds. In either construction $n-10$
+folds and at most one split give a period bounded by
+$2048\cdot2^{n-9}=4\cdot2^n$.
+
+For sharpness take the known obstruction $(5,6,6,6,6,M)$~\cite{wu},
+$M>6$. At a late visit to $M$ in slot $t$, choose a period-five visit
+$s\in[t-5,t-1]$. Slots $s$ through $s+5$ need two period-five visits,
+the visit to $M$ and four distinct period-six visits. This requires
+seven services in six slots. The density is $T+1/M$.
+\end{proof}
+
+\noindent\textbf{Corollary.}
+For $n\ge10$ the condition $Q\le43/50$ alone suffices. Ordinary folding
+preserves it, and $U\le3q\le129/50$ makes the first construction applicable
+without an assumption on the initial density.
+
+\newpage
+\sectiontitle{From a word to a box of rates}
+Read a stored word repeatedly in both directions. The choice of a
+starting position is immaterial. Suppose one letter occurs $c$ times in
+the word of length $P$. List its occurrence positions as $t_j$ with
+$t_{j+c}=t_j+P$. For every $k\ge1$ put
+\[
+ H_k=\max_{0\le j<c}(t_{j+k}-t_j-1).
+\]
+This is the longest interval containing fewer than $k$ occurrences.
+Indeed the slots strictly between the two visits give such an interval,
+and any interval with fewer than $k$ occurrences fits into one of this
+form by using the occurrence just before its start.
+
+\begin{lemma}[Word test, cf.\ {\cite{fuji,wu}}]\label{gaps}
+The letter can serve a task of rate $r$ if and only if
+\[
+               Pr\le c,\qquad H_k r<k\quad(1\le k\le c).
+\]
+\end{lemma}
+\begin{proof}
+Counting over arbitrarily many periods gives $Pr\le c$. An interval
+of length $H_k$ with at most $k-1$ visits forces $H_k r<k$.
+Conversely $H_{k+c}=H_k+P$, so the stated inequalities imply $H_k r<k$
+for every positive integer $k$. A block of length $h$ with $v$ visits
+satisfies $h\le H_{v+1}$, whence $hr<v+1$.
+\end{proof}
+
+\heading{Endpoint conventions}
+Start with the closed upper endpoint $c/P$. Intersect with each open
+upper endpoint $k/H_k$ for $H_k>0$. At an equal rational value the open
+endpoint is more restrictive. A closed endpoint at the same value still
+matters for a different letter. The verifier retains this distinction.
+A second check of each resulting bound $u=a/b$ accumulates the maximum
+deficit of a suffix, initially zero, over two periods of the word. At a
+slot with indicator $I$ for the letter, use
+\[
+                   d\gets\max(0,d+a-bI).
+\]
+The maximum must be below $b$ for a closed endpoint and at most $b$ for
+an open one. Whole periods have nonpositive net deficit, so two periods
+include representatives of all potentially worst windows.
+
+\heading{Expanding and matching letters}
+Each word supplies independent upper bounds for its letters. Match
+the sorted requests to sorted endpoints in decreasing order. This loses
+nothing, as exchanging inverted assignments preserves feasibility.
+In a ten-task file a nine-letter word permits any one endpoint to be
+halved and duplicated, retaining its open or closed status. Alternation
+proves sufficiency even when the unsplit rate exceeds $1/5$.
+Sort again after splitting. For a duplicated last request use the
+smaller of the last two bounds and omit the other. For the retained-task
+row first check that the last endpoint accepts $L$, then remove it.
+Each result describes a box of admissible rates in the sorted region.
+
+\newpage
+\sectiontitle{Checking that the boxes cover every point}
+The primary checker \word{check\_rates.cpp} collects all upper endpoints,
+including the domain cutoffs. Their order uses rational cross products.
+At a common value an open upper endpoint precedes a closed one. The rank
+of a real rate is the index of the first endpoint accepting it. Thus the
+entire continuum is partitioned into finitely many cells. A box with
+rank vector $v$ accepts exactly the rank vectors $r$ with $r_i\le v_i$.
+
+\heading{Bounds within a node}
+A node has lower ranks $l_i$ and upper ranks $h_i$. At the root each
+lower rank is one past the closed lower cutoff, and upper ranks are the
+domain maxima. If the preceding endpoint at index $l_i-1$ has value
+$u_i$, then $z_i\ge u_i$, strictly if that endpoint is closed. The sum
+test can discard a node if the sum of these lower bounds exceeds the
+budget, or equals it when strictness forbids equality. The middle check
+also discards nodes with $\sum_i F(u_i)>129/50$.
+
+To tighten an upper bound on $z_i$, choose $j\le i$. With sum budget $C$,
+sorted order gives
+\[
+ (i-j+1)z_i\le C-\sum_{k\notin[j,i]}u_k.
+\]
+The same bound for $F(z_i)$ holds with budget $129/50$ and lower costs
+$F(u_k)$ in the middle case. Invert this bound using
+$F^{-1}(s)=(s+B)/4$ for $s<3B$ and $s/3$ otherwise.
+The code rounds lower values down to billionths and budgets and derived
+upper values up. This can only enlarge the search. Exact sum comparisons
+use signed 128-bit integers. At most nine denominators, each at most
+4096 even after a split, give a product at most $2^{108}$, with room for
+the sums and budget comparisons.
+
+\heading{Recursive certificate check}
+Choose any box accepting the lower ranks. If it accepts the upper ranks,
+the whole node is covered. Otherwise partition the part it misses by
+the first coordinate $i$ failing $v_i$. In that child, ranks $1$ through
+$i$ are at least $v_i+1$ by sorted order. For subsequent children,
+coordinates $i$ through $d$ are at most $v_i$. Every failing vector
+belongs to one of these children. A lower rank increases strictly on each
+descent, so this procedure terminates.
+
+Candidate lists are filtered on the newly failed coordinate. A surviving
+sorted box automatically meets all the other raised lower ranks. Sampling
+a few boxes affects only the next split. Absence of a usable box in a
+surviving node causes failure. The supplied checks pass in all eight
+regions, proving Lemma~\ref{finite}. No assumption about how the words
+were found enters this argument.
+
+\newpage
+\sectiontitle{Why the ten-task shortcut fails}
+The stronger assertion that $Q<13/15$ suffices for ten tasks of minimum
+period at least five is false, even when the two smallest rates coincide.
+Take the periods
+\[
+  8,\quad 10,\quad 21/2,\quad
+  \underbrace{11,\ldots,11}_{7\text{ times}}.
+\]
+Their density and potential are
+\[
+  D=\frac{8839}{9240},\qquad
+  Q=D-\frac1{11}=\frac{7999}{9240}
+    =\frac{13}{15}-\frac3{3080}.
+\]
+In particular $D>13/15$, so this does not contradict a density bound
+of $13/15$.
+
+\begin{proof}[Proof of infeasibility]
+Call the first three tasks $A,B,C$. Delete the seven period-$11$ tasks
+from a putative schedule to obtain an infinite word on $A,B,C$.
+If its successive letters occur at original slots $t_i$, then
+\[
+  t_{i+4}-t_i\ge 11.
+\]
+Indeed every eleven slots must include all seven deleted tasks, leaving
+at most four positions for the displayed word.
+
+Consecutive $A$'s in the original schedule are at most eight slots apart,
+and consecutive $B$'s at most ten. Thus in the projected word their gaps
+are at most three steps. Consecutive $C$'s are at most eleven slots apart,
+so their projected gaps are at most four steps. Two further consequences will give the contradiction.
+\begin{itemize}
+\item From an $A$ to the fourth following $A$ takes at most $32$ slots.
+Twelve projected steps require at least $33$ slots. Hence each block of
+eleven projected letters contains at least four $A$'s.
+\item Every $21$ original slots contain at least two $C$'s.
+From a $C$ to the second following $C$ therefore takes at most $21$
+slots, whereas eight projected steps require at least $22$.
+Each block of seven projected letters contains at least two $C$'s.
+\end{itemize}
+Here and below we take blocks sufficiently far from the beginning
+that each letter has already occurred.
+
+Deleting $C$ from the projected word leaves $A,B$ alternating.
+In fact every projected triple contains both $A$ and $B$, excluding
+$ACA$ and $BCB$. Adjacent $AA$ would force $BAAB$ by the neighboring
+triples, contradicting the presence of $C$ in every projected quadruple.
+The same reasoning excludes $BB$, and the triple condition also excludes
+adjacent $C$'s.
+
+Now take $154$ consecutive projected letters. They contain at least
+$14\cdot4=56$ copies of $A$, hence at least $55$ copies of $B$ by
+alternation, and at least $22\cdot2=44$ copies of $C$. Their sum is
+$155$, a contradiction.
+\end{proof}
+
+The optional standalone program \texttt{check\_obstruction.py}
+independently checks the obstruction by enumerating prefix states.
+No prefix survives to length $74$.
+
+\newpage
+\sectiontitle{Thirteen distinct periods at the threshold}
+Take the following rates in task order. Each decimal is exact.
+\[
+\begin{gathered}
+ .001,\quad .0165,\quad .017,\quad .0325,\quad .064,\quad .067,\quad .070,\\
+ .073,\quad .076,\quad .079,\quad .082,\quad 133/1500,\quad .200.
+\end{gathered}
+\]
+The density is exactly $13/15$, and the periods range from 5 to 1000.
+The ordinary folds give the following three steps.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Least rate & Second & Third & New rate & Drop in $Q$\\
+\midrule
+$.001$ & $.0165$ & $.017$ & $.033$ & $.0005$ \\
+$.017$ & $.0325$ & $.033$ & $.065$ & $.0005$ \\
+$.033$ & $.064$ & $.065$ & $.128$ & $.001$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At ten tasks $p=T-.003>S$ and $b=.067>B$. Retain task 3 at rate
+$.017$, the last minimum below $17/600$. Keep the first fold.
+In the reconstruction, combine $.0325$ and $.033$ to give $.066$,
+then $.064$ and $.066$ to give $.132$. The nine rates apart from task 3
+now sum to $T+.001<133/150$.
+
+\heading{The repeating word}
+Use the following word of length 40. The notation $(u\mid v)$ means
+to send successive visits alternately to $u$ and $v$, starting with $u$.
+\[
+ \texttt{ABCDGAFBECAHBDCAEGBFAICDBAHECBAGFDBACHEI}
+\]
+\begin{center}
+\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Letter & Task assignment & Rate & Visits & $H_1,\ldots,H_c$ \\
+\midrule
+A & 13 & $.200$ & 8 & $4,9,14,19,24,29,34,39$ \\
+B & $(11\mid 10)$ & $.164$ & 7 & $6,12,17,23,29,34,39$ \\
+C & $(5\mid(4\mid(1\mid 2)))$ & $.132$ & 6 & $7,13,21,27,34,39$ \\
+D & 12 & $133/1500$ & 4 & $9,19,29,39$ \\
+E & 9 & $.076$ & 4 & $10,21,31,39$ \\
+F & 8 & $.073$ & 3 & $13,26,39$ \\
+G & 7 & $.070$ & 3 & $13,26,39$ \\
+H & 6 & $.067$ & 3 & $14,28,39$ \\
+I & 3 & $.017$ & 2 & $21,39$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The table verifies Lemma~\ref{gaps}. Continue every rotation across
+the word boundary. Every eight C visits go to tasks $5,4,5,1,5,4,5,2$.
+Four copies give 24 visits to C and 28 to B, resetting all rotations.
+Thus 160 slots form a period. The standalone script
+\word{check\_boundary.py} checks the mean rates and all
+$13\cdot160^2=332{,}800$ task, starting slot and window length combinations
+up to a full period. Longer windows follow by removing whole periods.
+\newpage
+\sectiontitle{Independent audit and reproduction}
+The archive includes the paper source, the 246,022 words in the eight
+certificate files, their SHA-256 digests, two C++17 verification programs
+and a Python constructor. The words are witnesses. They can be checked
+without reproducing any heuristic search or relying on precomputed
+intervals. Each file contains one plain text word per line.
+
+\heading{A second implementation}
+The optional \word{audit.cpp} recomputes capacities directly by the
+deficit method of Section~5. It starts at the letter frequency. A violating
+window of length $h$ with $v$ visits imposes the open endpoint $(v+1)/h$.
+Replacing the candidate endpoint by this tighter bound eventually
+terminates, since it decreases at every step and only finitely many
+windows of length at most one period need be considered.
+
+The audit orders rational endpoints by $\lfloor 2^{26}r\rfloor$, with
+an extra bit for inclusion. Two different fractions with denominators
+at most 4096 differ by at least $1/4096^2$, so this order is exact.
+It uses binary cuts, each splitting a coordinate into the part accepted
+by a selected endpoint and the part that fails. The middle region is
+first split at $z_9=1/22$, then its upper part at $z_1=3/20$.
+
+The audit can skip nodes whose upper bounds lie strictly below all
+budget boundaries. To see why, suppose a point were missed. Increase
+its coordinates along the segment toward the sorted vector of their
+domain maxima. This preserves order and noncoverage, since each box is
+downward closed. The maximal vector exceeds the sum budget in each row.
+Before reaching it the segment therefore approaches either the sum
+boundary or, in the middle row, the $U$ boundary. This also works for
+strict budgets by taking a sequence of points from inside. Finitely many
+cells suffice, so some missed cell would approach a boundary and could
+not be skipped. This argument uses the entire row, even when the binary
+search begins with a subdivision. The primary checker does not use this
+optimization.
+
+\heading{Reproducing the proof}
+Run \word{python verify.py} in the extracted directory with Python 3.10
+or newer and a C++17 compiler supporting signed 128-bit integers.
+Use \word{python verify.py -{}-audit} to include the second implementation.
+The constructor accepts rational input. The covers prove existence for
+real inputs independently of that interface. This AI-assisted research draft has not undergone external peer review or
+proof-assistant formalization. The archive includes both verification logs.
+\begin{thebibliography}{2}
+\small
+\bibitem{fuji} H. Fujiwara, G. Gutowski, K. Ouchi and A. Wolff.
+\emph{A Simple Computer-Assisted Proof of the 5/6-Bound for Real-Period
+Pinwheel Scheduling}. Preprint, 2026.
+\href{https://arxiv.org/abs/2611.10624}{arXiv:2611.10624}.
+\bibitem{wu} P. Wu and Q. Peng.
+\emph{A sharp density threshold for pinwheel scheduling with four real
+period values}. Preprint, 1 December 2026.
+\href{https://hexagonmath.org/pdf/2612.00093v2}{Hexagon 2612.00093v2}.
+\end{thebibliography}
+\end{document}

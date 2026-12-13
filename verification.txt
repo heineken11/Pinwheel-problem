@@ -1,0 +1,57 @@
+Python 3.12.16 and GCC 14.2.0 on Linux
+The executable and temporary build paths in the primary log are abbreviated.
+
+1. python verify.py
+
+All certificate hashes match.
++ /usr/bin/g++ -O3 -std=c++17 check_rates.cpp -o <build>/rates
++ <build>/rates n6 covers/n6.txt
+PASS  n6  words=133  boxes=133  nodes=1486
++ <build>/rates n7 covers/n7.txt
+PASS  n7  words=975  boxes=975  nodes=41371
++ <build>/rates n8 covers/n8.txt
+PASS  n8  words=5406  boxes=5406  nodes=557789
++ <build>/rates n9 covers/n9.txt
+PASS  n9  words=36192  boxes=36192  nodes=12709524
++ <build>/rates small covers/small.txt
+PASS  small  words=62269  boxes=433100  nodes=21764748
++ <build>/rates large covers/large.txt
+PASS  large  words=27730  boxes=50737  nodes=3071321
++ <build>/rates marker covers/marker.txt
+PASS  marker  words=60805  boxes=66986  nodes=4361435
++ <build>/rates middle covers/middle.txt
+PASS  middle  words=52512  boxes=279683  nodes=84642091
++ python check_obstruction.py
+Density 8839/9240, potential 7999/9240
+PASS. No prefix of length 74 survives.
++ python -m unittest -v
+test_both_word_types (test_schedule.ConstructorTests.test_both_word_types) ... ok
+test_boundaries (test_schedule.ConstructorTests.test_boundaries) ... ok
+test_exact_threshold (test_schedule.ConstructorTests.test_exact_threshold) ... ok
+test_examples (test_schedule.ConstructorTests.test_examples) ... ok
+test_invalid (test_schedule.ConstructorTests.test_invalid) ... ok
+test_large_batch (test_schedule.ConstructorTests.test_large_batch) ... ok
+test_marker_reversal (test_schedule.ConstructorTests.test_marker_reversal) ... ok
+test_paper_example (test_schedule.ConstructorTests.test_paper_example) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.477s
+
+OK
+PASS  All requested checks completed.
+
+2. g++ -O3 -std=c++17 audit.cpp -o audit
+   ./audit covers
+
+PASS n6  words 133  boxes 133  nodes 1029  CPU seconds 0.000988
+PASS n7  words 975  boxes 975  nodes 91660  CPU seconds 0.049147
+PASS n8  words 5406  boxes 5406  nodes 952614  CPU seconds 0.821372
+PASS n9  words 36192  boxes 36192  nodes 31463228  CPU seconds 38.7491
+PASS small  words 62269  boxes 380189  nodes 21903144  CPU seconds 70.8222
+PASS middle  words 52512  boxes 275782  nodes 27935581  CPU seconds 54.4332
+PASS large  words 27730  boxes 50665  nodes 8243894  CPU seconds 15.7337
+PASS marker  words 60805  boxes 66974  nodes 1979879  CPU seconds 3.7972
+
+3. python check_boundary.py
+
+PASS  D=13/15  period=160  task-window checks=332800  all means verified
